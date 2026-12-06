@@ -469,7 +469,12 @@ export const multiscaleGridProfile: ZarrProfile<
 
   Controls: MultiscaleGridControls,
 
-  resolveNode: async (ctx) => ctx.group,
+  resolveNode: async (ctx, state) => {
+    const p = selectedPyramid(ctx, state);
+    const v = p.variables.find((x) => x.name === state.variable) ?? p.variables[0]!;
+    const finestAsset = v.metadata.multiscales.layout[0]?.asset ?? v.name;
+    return zarr.open(ctx.group.resolve(finestAsset), { kind: "array" });
+  },
   resolveNodeDeps: (s) => [s.pyramid, s.variable],
   statsDeps: (s) => [s.pyramid, s.variable],
 
@@ -500,7 +505,7 @@ export const multiscaleGridProfile: ZarrProfile<
     return new ReportingZarrLayer<zarr.Readable, zarr.DataType, MultiBandTileData>({
       id: `multiscale-grid-${state.pyramid}-${state.variable}-${pinnedKey}`,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      node: node as any,
+      node: ctx.group as any,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       metadata: v.metadata as any,
       selection,
