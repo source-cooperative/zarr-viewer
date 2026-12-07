@@ -523,6 +523,11 @@ export const multiscaleGridProfile: ZarrProfile<
       // beforeId is injected by @deck.gl/mapbox; attach via a wider cast.
       ...({ beforeId: basemapBeforeId } as Record<string, unknown>),
       updateTriggers: {
+        // Prevent tile-cache flushes when only the function/object reference
+        // changes (which happens on every pan/zoom via useMemo deps). Tiles are
+        // reloaded only when the values listed here actually differ.
+        getTileData: [v.fillValue, state.pyramid, state.variable, ...Object.values(selection)],
+        selection: Object.values(selection),
         renderTile: [
           chassisState.colormap,
           chassisState.rescale?.[0],
