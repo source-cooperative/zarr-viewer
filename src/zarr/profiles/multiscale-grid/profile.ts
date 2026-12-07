@@ -504,6 +504,8 @@ export const multiscaleGridProfile: ZarrProfile<
     const sampleKey = (z: number) => `${state.pyramid}:${state.variable}:z${z}`;
     return new ReportingZarrLayer<zarr.Readable, zarr.DataType, MultiBandTileData>({
       id: `multiscale-grid-${state.pyramid}-${state.variable}-${pinnedKey}`,
+      // ZarrLayer navigates asset paths relative to the group root, so pass the
+      // group even though `node` (the finest-level array) is used as a loading guard.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       node: ctx.group as any,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -517,10 +519,15 @@ export const multiscaleGridProfile: ZarrProfile<
       minZoom: chassisState.minZoomOverride ?? p.minRenderZoom,
       extent: KEEP_MIN_ZOOM_EXTENT,
       maxRequests: 20,
-      maxCacheSize: 64,
+      maxCacheSize: 128,
       // beforeId is injected by @deck.gl/mapbox; attach via a wider cast.
       ...({ beforeId: basemapBeforeId } as Record<string, unknown>),
       updateTriggers: {
+        // Prevent tile-cache flushes when only the function/object reference
+        // changes (which happens on every pan/zoom via useMemo deps). Tiles are
+        // reloaded only when the values listed here actually differ.
+        getTileData: [v.fillValue, state.pyramid, state.variable, ...Object.values(selection)],
+        selection: Object.values(selection),
         renderTile: [
           chassisState.colormap,
           chassisState.rescale?.[0],
