@@ -22,12 +22,24 @@ export function MultiscaleGridControls({
   const activeVar = p.variables.find((v) => v.name === state.variable);
 
   if (group === "styling") {
+    // levelDownsamples is coarsest-first; reverse to show finest (1×) first.
+    const downsamples = [...p.levelDownsamples].reverse();
     return (
-      <div className="field-label" style={{ textTransform: "none" }}>
-        <span className="mono" style={{ color: "var(--text-muted)" }}>
-          {p.prefix ? `${p.label} · ` : ""}
-          {state.variable} · {p.levelCount}-level pyramid · {p.crsCode ?? "projected"}
-        </span>
+      <div style={{ display: "grid", gap: 8 }}>
+        <div className="field-label" style={{ textTransform: "none" }}>
+          <span className="mono" style={{ color: "var(--text-muted)" }}>
+            {p.prefix ? `${p.label} · ` : ""}
+            {state.variable} · {p.crsCode ?? "projected"}
+          </span>
+        </div>
+        {p.levelCount > 1 && (
+          <div style={{ display: "grid", gap: 4 }}>
+            <span className="field-label">Scales</span>
+            <span className="mono" style={{ color: "var(--text-muted)", fontSize: 11, textTransform: "none" }}>
+              {downsamples.map((d) => `${d}×`).join(" · ")}
+            </span>
+          </div>
+        )}
       </div>
     );
   }

@@ -28,6 +28,14 @@ export function ImageOrthographicControls({
   if (group === "styling") {
     return (
       <div style={{ display: "grid", gap: 10 }}>
+        {ctx.levels.length > 1 && (
+          <div style={{ display: "grid", gap: 4 }}>
+            <span className="field-label">Scales</span>
+            <span className="mono" style={{ color: "var(--text-muted)", fontSize: 11, textTransform: "none" }}>
+              {ctx.levels.map((l) => `${l.downsample}×`).join(" · ")}
+            </span>
+          </div>
+        )}
         <label style={{ display: "grid", gap: 4 }}>
           <span className="field-label">Colormap</span>
           <ColormapPicker
